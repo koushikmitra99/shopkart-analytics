@@ -1,0 +1,126 @@
+table orders
+	lineageTag: a9d2274c-ccff-44fd-990c-db5561187197
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 2
+		incrementalGranularity: day
+		incrementalPeriods: 7
+		pollingExpression = let Maxmodified_at = List.Max(orders[modified_at]), accountForNull = if Maxmodified_at = null then #datetime(1901, 01, 01, 00, 00, 00) else Maxmodified_at in accountForNull
+		sourceExpression =
+			let
+			  Source = Sql.Database("LAPTOP-NFTRBF2G\SQL2025", "ShopKartOLTP"),
+			  #"Navigation 1" = Source{[Schema = "dbo", Item = "orders"]}[Data],
+			    #"Expanded customers" = Table.ExpandRecordColumn(#"Navigation 1", "customers", {"customer_id"}, {"customer_id.1"}),
+			    #"Expanded order_lines" = Table.ExpandTableColumn(#"Expanded customers", "order_lines", {"order_line_id"}, {"order_line_id"}),
+			    #"Removed Columns" = Table.RemoveColumns(#"Expanded order_lines",{"stores"}),
+			    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each ([status] <> "Cancelled")),
+			    Custom1 = Table.SelectRows(#"Filtered Rows1", each [order_date] >= Date.From(RangeStart) and [order_date] < Date.From(RangeEnd))
+			in
+			    Custom1
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 97145b3d-fcfe-475e-a428-bb66a326137c
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6929d7fd-0ce1-4830-83f3-887d957fb668
+		summarizeBy: sum
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c407876-059d-440d-a27a-0346ae72ea22
+		summarizeBy: sum
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0b821bc3-abdf-4a49-827b-3536ff80646d
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ship_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f1bb2d4b-4abe-4e87-b0ff-11bec1c35b29
+		summarizeBy: none
+		sourceColumn: ship_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: 1a5112da-05ae-4955-911a-af39080f11f5
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column modified_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 04fa557e-2a3a-462b-a1f3-28045c3ccd4e
+		summarizeBy: none
+		sourceColumn: modified_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'customer_id.1'
+		dataType: int64
+		formatString: 0
+		lineageTag: a557695d-ebab-4e08-98f7-94404ea6057f
+		summarizeBy: sum
+		sourceColumn: customer_id.1
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_line_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f5d2ff9-f769-434b-ad38-94ccda2b04ea
+		summarizeBy: sum
+		sourceColumn: order_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition orders = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("LAPTOP-NFTRBF2G\SQL2025", "ShopKartOLTP"),
+				  #"Navigation 1" = Source{[Schema = "dbo", Item = "orders"]}[Data],
+				    #"Expanded customers" = Table.ExpandRecordColumn(#"Navigation 1", "customers", {"customer_id"}, {"customer_id.1"}),
+				    #"Expanded order_lines" = Table.ExpandTableColumn(#"Expanded customers", "order_lines", {"order_line_id"}, {"order_line_id"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded order_lines",{"stores"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each ([status] <> "Cancelled")),
+				    Custom1 = Table.SelectRows(#"Filtered Rows1", each [order_date] >= Date.From(RangeStart) and [order_date] < Date.From(RangeEnd))
+				in
+				    Custom1
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_IsMQueryFoldable = True
+
+	annotation PBI_NavigationStepName = Navigation
+

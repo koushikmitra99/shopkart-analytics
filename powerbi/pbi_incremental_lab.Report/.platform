@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "pbi_incremental_lab"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0126a37e-768d-466e-9689-ac113de1c9bd"
+  }
+}
